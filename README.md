@@ -1,64 +1,48 @@
-Online Retail Sales – Power BI Dashboard
+# Online Retail Sales: Power BI Dashboard
 
-This project is an end-to-end BI case study built on the **UK Online Retail** dataset from Kaggle.  
-I created it as a portfolio project to showcase how I think about **data cleaning, modeling, and dashboard design** in Power BI.
+A full BI case study, from raw data to finished report, built on the **UK Online Retail** dataset from Kaggle. I made it as a portfolio project to show how I approach **data cleaning, modeling and dashboard design** in Power BI.
 
----
+Open `My Project.pbix` in Power BI Desktop to explore the full report.
 
-1. Data Preparation – Key Decisions
+## Dashboard pages
 
-- **Optimized data types**  
-  Converted text columns to numeric where possible to reduce model size and improve performance.
+### Sales Dashboard (landing page)
 
-- **Separated invoice status from invoice number**  
-  One column mixed letters and numbers (e.g., `C12345`) where the letter meant *cancelled invoice*.  
-  I:
-  - extracted the letter into a separate **True/False “IsReturn” flag**  
-  - converted the remaining part into a **numeric invoice ID**  
-  This keeps business meaning while making the column usable in the model.
+![Sales Dashboard landing page](images/1_sales_dashboard.png)
 
-- **Handled missing Customer IDs without losing data**  
-  Many rows had no Customer ID.  
-  - I **kept these rows** so sales, product, and country totals stay accurate.  
-  - For **customer-level analysis (RFM, segmentation)** I excluded them, so the segmentation is not biased by “anonymous” customers.
+*The overview: total sales, invoices, AOV, customers and return rate across the top, with monthly sales, top products, sales by country, return rate by month, and Month, Day and Hour filters.*
 
----
+### Customer Analysis
 
-2. Data Modeling & DAX – Key Decisions
+![Customer Analysis page](images/2_customer_analysis.png)
 
-- **Used a star-schema model**  
-  Built one main fact table (sales) and separate dimensions for **Date, Customer, Product, Time, Location** to keep relationships simple and scalable.
+*Customers grouped into RFM segments, the customers with the most returns, and customer count by month.*
 
-- **Implemented dynamic RFM in DAX**  
-  Instead of calculating RFM once in Power Query, I calculated **Recency, Frequency, Monetary and RFM scores in DAX**, so segmentation updates automatically with filters (date, country, etc.).
+### Location Analysis
 
-- **Separated segmentation logic from raw data**  
-  Created a small **Customer Segmentation table** (e.g., Champions, Loyal, At Risk, Lost…) and mapped RFM scores to labels.  
-  This makes slicers cleaner and the logic easier to maintain.
+![Location Analysis page](images/3_location_analysis.png)
 
-- **Centralized KPIs in a measure table**  
-  All important metrics (Total Sales, AOV, Return Rate, etc.) live in a single measure table, which keeps the model organized and easier to extend.
+*AOV by country, a sales heatmap by hour and weekday, and a sales map whose tooltip shows each country's KPIs and RFM mix.*
 
----
+## How I prepared the data
 
-3. Dashboard Design – Key Decisions
+* **Better data types for a smaller, faster model.** I changed text columns to numeric wherever I could, which cuts model size and speeds up the report.
+* **Invoice status split from invoice number.** One column mixed letters and numbers (for example `C12345`), and the letter meant the invoice was cancelled. I moved the letter into its own True/False **IsReturn** flag and turned the rest into a **numeric invoice ID**. The business meaning stays, and the column now works in the model.
+* **Missing Customer IDs kept, not deleted.** Many rows had no Customer ID. I **kept these rows** so sales, product and country totals stay accurate. For **customer analysis (RFM and segmentation)** I left them out, so "anonymous" buyers don't bias the segments.
 
-The report has **three pages**, each with a specific question in mind:
+## How I modeled the data and wrote the DAX
 
-- **Sales Dashboard (Landing)** – “What is happening in the business?”  
-  - High-level KPIs (Sales, Invoices, AOV, Customers, Return Rate)  
-  - Monthly sales, top products, sales by country, return rate by month  
-  - Global filters (Month, Day, Hour) and navigation buttons
+* **Star schema.** One main sales fact table, with separate dimensions for **Date, Customer, Product, Time and Location**. The relationships stay simple and the model is easy to grow.
+* **RFM calculated in DAX.** Instead of computing RFM once in Power Query, I calculated **Recency, Frequency, Monetary and the RFM scores in DAX**. The segments update on their own when you filter by date, country and so on.
+* **Segment labels kept apart from the raw data.** A small **Customer Segmentation table** maps RFM scores to labels such as Champions, Loyal, At Risk and Lost. Slicers look cleaner and the logic is easier to maintain.
+* **One measure table for all KPIs.** Total Sales, AOV, Return Rate and the other main metrics live in a single measure table, which keeps the model organized and easy to extend.
 
-- **Customer Analysis** – “Who are our customers?”  
-  - RFM-based segmentation donut chart  
-  - Top returning customers  
-  - Customer count by month  
-  Focus: understanding customer value and engagement.
+## How I designed the report
 
-- **Location Analysis** – “Where and when do we sell?”  
-  - AOV by country  
-  - Hour × Day sales heatmap to spot peak times  
-  - Interactive map with a tooltip showing per-country KPIs and RFM mix  
+The report has **three pages**, and each one answers one question.
 
-Design choices focused on **simple navigation, minimal color palette, and business-readable labels** rather than technical terms.
+* **Sales Dashboard (landing page): what is happening in the business?** Headline KPIs (Sales, Invoices, AOV, Customers, Return Rate), monthly sales, top products, sales by country and return rate by month, plus global filters (Month, Day, Hour) and buttons that link to the other pages.
+* **Customer Analysis: who are our customers?** An RFM segmentation donut chart, the top returning customers and customer count by month. The aim is to understand customer value and engagement.
+* **Location Analysis: where and when do we sell?** AOV by country, an Hour × Day sales heatmap to spot peak times, and an interactive map with a tooltip showing KPIs and the RFM mix for each country.
+
+Across all pages I kept the page flow simple, used a small color palette, and wrote labels in business language instead of technical terms.
